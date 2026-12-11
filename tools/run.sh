@@ -1,7 +1,7 @@
 #!/bin/bash
-# 評価数とレビューを集めて、公開ページへ送る。
+# 評価数・レビュー・検索順位を集めて、公開ページへ送る。全部で15分ほどかかる。
 # launchd（com.rsoejima.passmon-reviews）から毎日 7:00・12:30・21:00 とログイン時に動く。
-# その日の記録があれば集め直さない。12:30 と 21:00 は、朝に失敗したときのやり直し。
+# その日に取れているものは集め直さない。12:30 と 21:00 は、朝に取れなかったもののやり直し。
 set -u
 export LC_ALL=en_US.UTF-8
 cd "$(dirname "$0")/.." || exit 1
@@ -11,7 +11,7 @@ export RETRY_WAIT
 log() { echo "$(date '+%F %T') $1"; }
 fail() {
   log "失敗: $1"
-  osascript -e "display notification \"$1\" with title \"パスモンの評価とレビュー\""
+  osascript -e "display notification \"$1\" with title \"アプリの評価とレビュー\""
   exit 1
 }
 
