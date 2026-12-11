@@ -513,11 +513,33 @@ function route(){
   }
 }
 
+let raw = '', checked = 0;
+async function load(){
+  const r = await fetch('data.json?t=' + Math.floor(Date.now() / 6e4), {cache: 'no-store'});
+  if(!r.ok) throw new Error(r.status);
+  return r.text();
+}
+function showStale(){
+  const old = Math.floor((Date.now() - new Date(D.updated)) / 864e5);
+  $('stale').hidden = old < 2;
+  $('stale').textContent = old + '日間更新されていません。Mac の電源と通信を確かめてください。';
+}
+// ホーム画面から開いた画面は裏に残るので、戻ってきたときに新しい記録があれば読み直す
+async function recheck(){
+  if(document.visibilityState !== 'visible' || !D || Date.now() - checked < 6e4) return;
+  checked = Date.now();
+  try{
+    const t = await load();
+    JSON.parse(t);
+    if(t !== raw) location.reload(); else showStale();
+  }catch(e){}   // 圏外なら今の表示のまま
+}
+
 async function start(){
   try{
-    const r = await fetch('data.json?t=' + Math.floor(Date.now() / 6e4), {cache: 'no-store'});
-    if(!r.ok) throw new Error(r.status);
-    D = await r.json();
+    raw = await load();
+    D = JSON.parse(raw);
+    checked = Date.now();
   }catch(e){
     $('state').textContent = '読み込めませんでした。通信を確かめて、もう一度開いてください。';
     return;
@@ -529,8 +551,9 @@ async function start(){
   D.ranks = D.ranks || [];
   for(const k of D.ranks) k.f = fill(k.r);
   all = D.apps.filter(a => a.live);
-  const u = new Date(D.updated), old = Math.floor((Date.now() - u) / 864e5);
-  if(old >= 2){ $('stale').hidden = false; $('stale').textContent = old + '日間更新されていません。Mac の電源と通信を確かめてください。'; }
+  showStale();
+  document.addEventListener('visibilitychange', recheck);
+  addEventListener('pageshow', recheck);
   for(const id of ['sort', 'period']) $(id).addEventListener('change', drawApps);
   for(const id of ['rsort', 'rperiod']) $(id).addEventListener('change', drawRanks);
   $('q').addEventListener('input', drawApps);
