@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-title" content="評価とレビュー">
+<meta name="theme-color" content="#F3F5FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#00071F" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<title>パスモンの評価とレビュー</title>
+<style>
+:root{--bg:#F3F5FA;--card:#FFFFFF;--border:#DCE3F0;--text:#1C2845;--sub:#5B6785;--accent:#4263EB;--on-accent:#FFFFFF;--chip:#E7EDFF;--grid:#E4E9F4;--star:#B97A0E;--star-off:#D5DCEA;--warn-bg:#FFF3DC;--warn:#7A4B00}
+@media (prefers-color-scheme: dark){:root{--bg:#00071F;--card:#1A2442;--border:#28355E;--text:#FFFFFF;--sub:#A9B4D0;--accent:#6F8BFF;--on-accent:#00071F;--chip:#1D2D66;--grid:#28355E;--star:#F0B84A;--star-off:#3A4870;--warn-bg:#3A2C0C;--warn:#FFD98A}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;line-height:1.6;-webkit-text-size-adjust:100%}
+.wrap{max-width:860px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
+h1{font-size:23px;line-height:1.35;margin:0;font-weight:800}
+h2{font-size:15px;margin:0;font-weight:800}
+.lead{color:var(--sub);font-size:13px;margin:2px 0 0}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:13px;font-weight:700;margin:12px 0 0}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.kpis{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
+@media (min-width:620px){.kpis{grid-template-columns:1fr 1fr}.pair{gap:4px 24px}}
+.pair{display:flex;gap:4px 14px;align-items:flex-end;flex-wrap:wrap}
+.label{font-size:12px;color:var(--sub);font-weight:600}
+.hero{font-size:clamp(40px,12vw,48px);font-weight:800;line-height:1.1;letter-spacing:-.01em}
+.mid{font-size:26px;font-weight:800;line-height:1.25;display:flex;align-items:center;gap:4px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.note{font-size:12px;color:var(--sub);margin:8px 0 0}
+
+.chart-card{margin-top:10px}
+.plot{position:relative;margin-top:10px}
+.plot svg{display:block;width:100%;touch-action:pan-y}
+.plot text{fill:var(--sub);font-size:11px;font-variant-numeric:tabular-nums}
+.plot .cap{fill:var(--text);font-weight:700}
+.bar{fill:var(--accent)}
+.bar.on{opacity:.72}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--text);color:var(--card);border-radius:10px;padding:6px 10px;font-size:12px;line-height:1.4;white-space:nowrap;transform:translateX(-50%)}
+.tip b{display:block;font-size:15px}
+details.tbl{margin-top:8px;font-size:13px}
+details.tbl summary{color:var(--sub);cursor:pointer;font-size:12px;font-weight:600}
+.tbl table{border-collapse:collapse;width:100%;margin-top:6px}
+.tbl td,.tbl th{padding:5px 0;border-top:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.tbl th{color:var(--sub);font-size:12px}
+.tbl td:first-child,.tbl th:first-child{text-align:left}
+
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--chip);border-radius:12px;padding:3px;margin-top:20px}
+.tabs button{border:0;background:none;border-radius:10px;padding:8px;font-size:14px;font-weight:700;color:var(--sub);min-height:40px}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--text)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 10px}
+.tools input,.tools select{height:44px;font-size:16px;border-radius:12px;border:1px solid var(--border);background:var(--card);padding:0 12px;min-width:0}
+.tools input{flex:1 1 100%}
+.tools select{flex:1 1 140px}
+@media (min-width:620px){.tools input{flex:2 1 220px}}
+
+.list{padding:0;margin:0;list-style:none;overflow:hidden}
+.list li+li{border-top:1px solid var(--border)}
+.row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;background:none;border:0;text-align:left;min-height:64px}
+.row img,.r-app img,.d-head img{background:var(--border);flex:none}
+.row img{width:44px;height:44px;border-radius:10px}
+.row .nm{flex:1;min-width:0}
+.row .nm b{display:block;font-size:15px;line-height:1.4}
+.row .nm span{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--sub);flex-wrap:wrap}
+.row .num{text-align:right;font-variant-numeric:tabular-nums;flex:none}
+.row .num b{display:block;font-size:18px;line-height:1.3}
+.row .num span{font-size:12px;color:var(--sub)}
+.row .num .up{color:var(--text);font-weight:700}
+@media (hover:hover){.row:hover{background:var(--bg)}}
+svg.s{width:13px;height:13px;flex:none;fill:var(--star)}
+svg.s.off{fill:var(--star-off)}
+.mid svg.s{width:20px;height:20px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.chips button{display:flex;align-items:center;gap:4px;border:1px solid var(--border);background:var(--card);border-radius:999px;padding:0 13px;min-height:40px;font-size:13px;font-weight:700}
+.chips button span{color:var(--sub);font-weight:600}
+.chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.chips button[aria-pressed=true] span{color:inherit}
+.chips button[aria-pressed=true] svg.s{fill:currentColor}
+.review{margin-top:10px}
+.r-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--sub)}
+.stars{display:inline-flex;gap:1px}
+.stars svg.s{width:15px;height:15px}
+.review h3{font-size:15px;margin:6px 0 2px;line-height:1.5;overflow-wrap:anywhere}
+.review p{margin:0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.r-app{display:flex;align-items:center;gap:8px;margin-top:10px;padding:0;background:none;border:0;font-size:12px;font-weight:700;color:var(--sub);text-align:left;min-height:32px}
+.r-app img{width:24px;height:24px;border-radius:6px}
+.more{display:block;width:100%;min-height:48px;margin-top:12px;border-radius:14px;border:1px solid var(--border);background:var(--card);font-weight:700;font-size:14px}
+.empty{color:var(--sub);text-align:center;padding:28px 12px;font-size:14px;margin:0}
+
+.back{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--accent);font-weight:700;font-size:15px;padding:0;min-height:44px}
+.back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.d-head{display:flex;align-items:center;gap:14px;margin:4px 0 0}
+.d-head img{width:64px;height:64px;border-radius:14px}
+.d-head h1{font-size:19px;overflow-wrap:anywhere}
+.d-head a{color:var(--accent);font-size:13px;font-weight:700;text-decoration:none;display:inline-block;padding:4px 0}
+.sec{margin:22px 0 0}
+footer{color:var(--sub);font-size:12px;margin-top:28px}
+footer p{margin:0 0 4px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="star" viewBox="0 0 24 24"><path d="M12 2.2l2.95 6.2 6.8.9-4.97 4.7 1.24 6.75L12 17.45l-6.02 3.3 1.24-6.75L2.25 9.3l6.8-.9z"/></symbol></svg>
+<div class="wrap">
+  <div id="home" hidden>
+    <h1>パスモンの評価とレビュー</h1>
+    <p class="lead" id="lead"></p>
+    <p class="warn" id="stale" hidden></p>
+    <div id="summary"></div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-apps" aria-controls="p-apps">アプリ別</button>
+      <button role="tab" id="tab-reviews" aria-controls="p-reviews">レビュー</button>
+    </div>
+    <section id="p-apps" role="tabpanel" aria-labelledby="tab-apps">
+      <div class="tools">
+        <input id="q" type="search" placeholder="アプリ名で探す" aria-label="アプリ名で探す">
+        <select id="sort" aria-label="並べ替え">
+          <option value="count">評価数が多い順</option>
+          <option value="gain">増えた順</option>
+          <option value="low">平均が低い順</option>
+          <option value="rev">レビューが多い順</option>
+        </select>
+        <select id="period" aria-label="増えた数の期間">
+          <option value="1">前日からの増加</option>
+          <option value="7">7日間の増加</option>
+          <option value="30">30日間の増加</option>
+        </select>
+      </div>
+      <ul class="list card" id="apps" style="padding:0"></ul>
+    </section>
+    <section id="p-reviews" role="tabpanel" aria-labelledby="tab-reviews">
+      <div id="all-reviews"></div>
+    </section>
+  </div>
+  <div id="detail" hidden></div>
+  <p class="empty" id="state">読み込んでいます</p>
+  <footer id="foot" hidden>
+    <p>評価数と平均は日本の App Store の公開情報、レビューは App Store Connect から1日1回集めています。</p>
+    <p>「評価数」は星だけの評価も含みます。「レビュー」は本文のあるものだけです。</p>
+  </footer>
+</div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+// 名前やレビューの文は外から来るので、必ず textContent で入れる
+function el(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  for(const k in (attrs || {})) k === 'onclick' ? e.addEventListener('click', attrs[k]) : e.setAttribute(k, attrs[k]);
+  for(const c of kids) if(c !== null && c !== undefined) e.append(c);
+  return e;
+}
+function sv(tag, attrs, text){
+  const e = document.createElementNS(NS, tag);
+  for(const k in (attrs || {})) e.setAttribute(k, attrs[k]);
+  if(text !== undefined) e.textContent = text;
+  return e;
+}
+function star(off){
+  const s = sv('svg', {class: off ? 's off' : 's', 'aria-hidden': 'true'});
+  s.append(sv('use', {href: '#star'}));
+  return s;
+}
+const num = n => n.toLocaleString('ja-JP');
+const sign = n => n === null ? '—' : n > 0 ? '+' + num(n) : n < 0 ? '−' + num(-n) : '±0';
+const md = s => { const p = s.split('-'); return (+p[1]) + '/' + (+p[2]); };
+const jd = s => { const p = s.split('-'); return (+p[0]) + '年' + (+p[1]) + '月' + (+p[2]) + '日'; };
+const dayNo = s => Math.round(Date.parse(s + 'T00:00:00Z') / 864e5);
+const COUNTRY = {USA:'アメリカ',TWN:'台湾',KOR:'韓国',CHN:'中国',HKG:'香港',GBR:'イギリス',CAN:'カナダ',AUS:'オーストラリア',THA:'タイ',VNM:'ベトナム',SGP:'シンガポール',ESP:'スペイン',MEX:'メキシコ'};
+
+let D, apps, byId, last;
+
+// 途中で1日だけ取れなかった日は、その前の数で埋める（記録が始まる前は null のまま）
+function fill(a){
+  let prev = null;
+  return a.map(v => v === null ? prev : (prev = v));
+}
+function gain(a, from, to){
+  const x = a.f[from], y = a.f[to];
+  return x === null || x === undefined || y === null ? null : y - x;
+}
+// k日前の時点にあたる記録の位置。無ければ -1
+function baseAt(k){
+  const goal = dayNo(D.days[last]) - k;
+  for(let i = last - 1; i >= 0; i--) if(dayNo(D.days[i]) <= goal) return i;
+  return -1;
+}
+function gainOver(list, k){
+  const b = baseAt(k);
+  if(b < 0) return null;
+  let sum = 0, any = false;
+  for(const a of list){ const g = gain(a, b, last); if(g !== null){ sum += g; any = true; } }
+  return any ? sum : null;
+}
+
+function gainCard(list){
+  const prevDay = last > 0 ? D.days[last - 1] : null;
+  const gap = prevDay ? dayNo(D.days[last]) - dayNo(prevDay) : 1;
+  const items = [[gap > 1 ? '前回（' + md(prevDay) + '）から' : '前日から', 1], ['7日間', 7], ['30日間', 30]];
+  const box = el('div', {class: 'three'});
+  for(const [label, k] of items)
+    box.append(el('div', null, el('div', {class: 'label'}, label), el('div', {class: 'mid'}, sign(gainOver(list, k)))));
+  const c = el('div', {class: 'card'}, el('h2', null, '増えた評価数'), box);
+  if(baseAt(30) < 0)
+    c.append(el('p', {class: 'note'}, jd(D.days[0]) + 'から記録しています。' + (last === 0 ? '増えた数は次の記録から出ます。' : '記録が足りない期間は「—」です。')));
+  return c;
+}
+
+function dailyRows(list){
+  // 1日ごとに増えた数。記録が抜けた日の分は、次に記録した日にまとめて入る
+  const rows = [];
+  for(let i = 1; i <= last; i++){
+    let sum = 0, any = false;
+    for(const a of list){ const g = gain(a, i - 1, i); if(g !== null){ sum += g; any = true; } }
+    if(any) rows.push({day: D.days[i], from: D.days[i - 1], v: sum});
+  }
+  const end = dayNo(D.days[last]);
+  return rows.filter(r => dayNo(r.day) > end - 30);
+}
+
+function chartCard(list){
+  const rows = dailyRows(list);
+  const card = el('div', {class: 'card chart-card'}, el('h2', null, '1日ごとに増えた評価数（直近30日）'));
+  if(!rows.length){
+    card.append(el('p', {class: 'note'}, '2日分の記録がそろうと、ここにグラフが出ます。'));
+    return card;
+  }
+  if(rows.every(r => r.v === 0)){
+    card.append(el('p', {class: 'note'}, md(rows[0].day) + 'から' + md(D.days[last]) + 'まで、増えていません。'));
+    return card;
+  }
+  const plot = el('div', {class: 'plot'});
+  card.append(plot);
+  const span = r => dayNo(r.day) - dayNo(r.from) > 1 ? md(r.from) + 'のあと〜' + md(r.day) : md(r.day);
+  const table = el('table', null, el('tr', null, el('th', null, '日'), el('th', null, '増えた数')));
+  for(const r of rows.slice().reverse()) table.append(el('tr', null, el('td', null, span(r)), el('td', null, sign(r.v))));
+  card.append(el('details', {class: 'tbl'}, el('summary', null, '表で見る'), table));
+
+  const draw = () => {
+    const W = plot.clientWidth;
+    if(!W) return;
+    plot.textContent = '';
+    const end = dayNo(D.days[last]);
+    const n = Math.min(30, Math.max(7, end - dayNo(D.days[0])));
+    const L = 34, R = 4, T = 20, H = 120, B = 22;
+    const hi = Math.max(1, ...rows.map(r => r.v)), lo = Math.min(0, ...rows.map(r => r.v));
+    const step = nice(Math.max(hi, -lo) / 2);
+    const top = Math.ceil(hi / step) * step, bot = Math.floor(lo / step) * step;
+    const y = v => T + H * (top - v) / (top - bot);
+    const slot = (W - L - R) / n, bw = Math.min(24, Math.max(2, slot - 2));
+    const cx = d => L + slot * (n - 1 - (end - d)) + slot / 2;
+    const svg = sv('svg', {viewBox: '0 0 ' + W + ' ' + (T + H + B), height: T + H + B, role: 'img', tabindex: '0',
+      'aria-label': '1日ごとに増えた評価数の棒グラフ。数は「表で見る」にあります。左右の矢印キーで1日ずつ読めます。'});
+    for(let v = bot; v <= top + 1e-9; v += step){
+      svg.append(sv('line', {x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: 'var(--grid)', 'stroke-width': 1}));
+      svg.append(sv('text', {x: L - 6, y: y(v) + 4, 'text-anchor': 'end'}, num(v)));
+    }
+    const bars = [];
+    const peak = rows.reduce((m, r) => r.v > m.v ? r : m, rows[0]);
+    for(const r of rows){
+      const x = cx(dayNo(r.day)), y0 = y(0), y1 = y(r.v), h = Math.abs(y1 - y0), q = Math.min(4, bw / 2, h), s = r.v < 0 ? -1 : 1;
+      const a = x - bw / 2, b = x + bw / 2;
+      const p = sv('path', {class: 'bar', d: h < .5 ? '' :
+        'M' + a + ' ' + y0 + 'V' + (y1 + s * q) + 'Q' + a + ' ' + y1 + ' ' + (a + q) + ' ' + y1 + 'H' + (b - q) + 'Q' + b + ' ' + y1 + ' ' + b + ' ' + (y1 + s * q) + 'V' + y0 + 'Z'});
+      svg.append(p);
+      bars.push({r, x, p, top: Math.min(y0, y1)});
+    }
+    if(peak.v > 0){
+      const b = bars.find(b => b.r === peak);
+      svg.append(sv('text', {class: 'cap', x: Math.min(W - R - 10, b.x), y: b.top - 5, 'text-anchor': 'middle'}, sign(peak.v)));
+    }
+    const name = d => md(new Date(d * 864e5).toISOString().slice(0, 10));
+    for(const [d, anchor] of [[end - n + 1, 'start'], [end - Math.floor(n / 2), 'middle'], [end, 'end']])
+      svg.append(sv('text', {x: anchor === 'start' ? L : anchor === 'end' ? W - R : cx(d), y: T + H + 16, 'text-anchor': anchor}, name(d)));
+    const tip = el('div', {class: 'tip', hidden: ''});
+    let at = -1;
+    const show = i => {
+      bars.forEach((b, j) => b.p.classList.toggle('on', j === i));
+      at = i;
+      tip.hidden = i < 0;
+      if(i < 0) return;
+      tip.textContent = '';
+      tip.append(el('b', null, sign(bars[i].r.v)), span(bars[i].r));
+      const w = tip.offsetWidth / 2;
+      tip.style.left = Math.max(w, Math.min(W - w, bars[i].x)) + 'px';
+      tip.style.top = Math.max(-34, bars[i].top - tip.offsetHeight - 6) + 'px';
+    };
+    const near = e => {
+      const x = e.clientX - svg.getBoundingClientRect().left;
+      let best = 0;
+      bars.forEach((b, i) => { if(Math.abs(b.x - x) < Math.abs(bars[best].x - x)) best = i; });
+      show(best);
+    };
+    svg.addEventListener('pointermove', near);
+    svg.addEventListener('pointerdown', near);
+    svg.addEventListener('pointerleave', () => show(-1));
+    svg.addEventListener('blur', () => show(-1));
+    svg.addEventListener('keydown', e => {
+      if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      show(at < 0 ? bars.length - 1 : Math.max(0, Math.min(bars.length - 1, at + (e.key === 'ArrowLeft' ? -1 : 1))));
+    });
+    plot.append(svg, tip);
+  };
+  let w = 0;
+  new ResizeObserver(() => { if(plot.clientWidth !== w){ w = plot.clientWidth; draw(); } }).observe(plot);
+  return card;
+}
+function nice(v){
+  if(v <= 1) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  for(const m of [1, 2, 5, 10]) if(v <= m * p) return m * p;
+}
+
+function reviewList(box, list, withApp){
+  box.textContent = '';
+  let pick = 0, shown = 30;
+  const chips = el('div', {class: 'chips'}), out = el('div');
+  box.append(chips, out);
+  const render = () => {
+    chips.textContent = '';
+    const add = (v, n, ...label) => chips.append(el('button', {'aria-pressed': String(pick === v),
+      'aria-label': (v ? '星' + v : 'すべて') + ' ' + n + '件', onclick: () => { pick = v; shown = 30; render(); }}, ...label, el('span', null, num(n) + '件')));
+    add(0, list.length, 'すべて');
+    for(let s = 5; s >= 1; s--) add(s, list.filter(r => r.s === s).length, star(), String(s));
+    const rows = pick ? list.filter(r => r.s === pick) : list;
+    out.textContent = '';
+    if(!rows.length) out.append(el('p', {class: 'empty'}, 'レビューはまだありません。'));
+    for(const r of rows.slice(0, shown)){
+      const stars = el('span', {class: 'stars', role: 'img', 'aria-label': '星' + r.s});
+      for(let i = 1; i <= 5; i++) stars.append(star(i > r.s));
+      const where = r.c && r.c !== 'JPN' ? '・' + (COUNTRY[r.c] || r.c) : '';
+      const c = el('article', {class: 'card review'}, el('div', {class: 'r-top'}, stars, el('span', null, jd(r.d) + where)));
+      if(r.t) c.append(el('h3', null, r.t));
+      if(r.b) c.append(el('p', null, r.b));
+      const a = byId.get(r.a);
+      if(withApp && a) c.append(el('button', {class: 'r-app', onclick: () => { location.hash = 'app/' + a.id; }},
+        el('img', {src: a.icon, alt: '', loading: 'lazy'}), a.name));
+      out.append(c);
+    }
+    if(rows.length > shown) out.append(el('button', {class: 'more', onclick: () => { shown += 30; render(); }}, 'もっと見る（残り' + num(rows.length - shown) + '件）'));
+  };
+  render();
+}
+
+const revOf = id => D.reviews.filter(r => r.a === id);
+function drawApps(){
+  const key = $('sort').value, k = +$('period').value;
+  const q = $('q').value.normalize('NFKC').toLowerCase().trim();
+  const b = baseAt(k);
+  const rows = apps.filter(a => !q || a.name.toLowerCase().includes(q))
+    .map(a => ({a, n: a.f[last], avg: a.avg, g: b < 0 ? null : gain(a, b, last), r: a.rev}));
+  const cmp = {
+    count: (x, y) => y.n - x.n,
+    gain: (x, y) => (y.g ?? -1e9) - (x.g ?? -1e9) || y.n - x.n,
+    low: (x, y) => (x.n ? x.avg : 9) - (y.n ? y.avg : 9) || y.n - x.n,
+    rev: (x, y) => y.r - x.r || y.n - x.n,
+  }[key];
+  rows.sort(cmp);
+  const ul = $('apps');
+  ul.textContent = '';
+  for(const {a, n, avg, g, r} of rows){
+    const sub = el('span');
+    if(n) sub.append(star(), avg.toFixed(2) + '・');
+    sub.append('レビュー ' + num(r) + '件');
+    ul.append(el('li', null, el('button', {class: 'row', onclick: () => { location.hash = 'app/' + a.id; }},
+      el('img', {src: a.icon, alt: '', loading: 'lazy'}),
+      el('span', {class: 'nm'}, el('b', null, a.name), sub),
+      el('span', {class: 'num'}, el('b', null, num(n)), el('span', {class: g ? 'up' : ''}, sign(g))))));
+  }
+  if(!rows.length) ul.append(el('li', null, el('p', {class: 'empty'}, '見つかりませんでした。')));
+}
+
+function headCard(n, avg, rev){
+  const m = el('div', {class: 'mid'});
+  n ? m.append(star(), avg.toFixed(2)) : m.append('—');
+  return el('div', {class: 'card'}, el('div', {class: 'pair'},
+    el('div', null, el('div', {class: 'label'}, '評価数'), el('div', {class: 'hero'}, num(n))),
+    el('div', null, el('div', {class: 'label'}, '平均'), m),
+    el('div', null, el('div', {class: 'label'}, 'レビュー'), el('div', {class: 'mid'}, num(rev)))));
+}
+
+function tab(which){
+  for(const t of ['apps', 'reviews']){
+    $('tab-' + t).setAttribute('aria-selected', String(t === which));
+    $('p-' + t).hidden = t !== which;
+  }
+}
+
+let homeY = 0, inDetail = false;
+function route(){
+  const m = location.hash.match(/^#app\/(\d+)$/), a = m && byId.get(+m[1]);
+  if(a){
+    if(!inDetail) homeY = scrollY;
+    inDetail = true;
+    const d = $('detail');
+    d.textContent = '';
+    const arrow = sv('svg', {viewBox: '0 0 24 24', 'aria-hidden': 'true'});
+    arrow.append(sv('path', {d: 'M15 5l-7 7 7 7'}));
+    const list = revOf(a.id), box = el('div');
+    d.append(el('button', {class: 'back', onclick: () => { history.state === 'in' ? history.back() : (location.hash = ''); }}, arrow, '一覧へ戻る'),
+      el('div', {class: 'd-head'}, el('img', {src: a.icon, alt: ''}),
+        el('div', null, el('h1', null, a.name),
+          a.live ? el('a', {href: 'https://apps.apple.com/jp/app/id' + a.id, target: '_blank', rel: 'noopener'}, 'App Store で開く') : el('span', {class: 'lead'}, '配信終了'))),
+      el('div', {class: 'kpis'}, headCard(a.f[last], a.avg, list.length), gainCard([a])),
+      chartCard([a]), el('h2', {class: 'sec'}, 'レビュー'), box);
+    reviewList(box, list, false);
+    $('home').hidden = true;
+    d.hidden = false;
+    scrollTo(0, 0);
+  }else{
+    $('detail').hidden = true;
+    $('home').hidden = false;
+    if(inDetail) scrollTo(0, homeY);
+    inDetail = false;
+  }
+}
+
+async function start(){
+  try{
+    const r = await fetch('data.json?t=' + Math.floor(Date.now() / 6e4), {cache: 'no-store'});
+    if(!r.ok) throw new Error(r.status);
+    D = await r.json();
+  }catch(e){
+    $('state').textContent = '読み込めませんでした。通信を確かめて、もう一度開いてください。';
+    return;
+  }
+  last = D.days.length - 1;
+  for(const a of D.apps){ a.f = fill(a.counts); a.avg = fill(a.avgs)[last] || 0; a.rev = 0; }
+  byId = new Map(D.apps.map(a => [a.id, a]));
+  for(const r of D.reviews){ const a = byId.get(r.a); if(a) a.rev++; }
+  apps = D.apps.filter(a => a.live);
+  const total = apps.reduce((s, a) => s + a.f[last], 0);
+  const avg = total ? apps.reduce((s, a) => s + a.f[last] * a.avg, 0) / total : 0;
+  const u = new Date(D.updated);
+  $('lead').textContent = u.toLocaleString('ja-JP', {timeZone: 'Asia/Tokyo', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit'}) + ' 更新・' + apps.length + '本';
+  const old = Math.floor((Date.now() - u) / 864e5);
+  if(old >= 2){ $('stale').hidden = false; $('stale').textContent = old + '日間更新されていません。Mac の電源と通信を確かめてください。'; }
+  $('summary').append(el('div', {class: 'kpis'}, headCard(total, avg, D.reviews.length), gainCard(apps)), chartCard(apps));
+  for(const id of ['sort', 'period']) $(id).addEventListener('change', drawApps);
+  $('q').addEventListener('input', drawApps);
+  $('tab-apps').addEventListener('click', () => tab('apps'));
+  $('tab-reviews').addEventListener('click', () => tab('reviews'));
+  drawApps();
+  reviewList($('all-reviews'), D.reviews, true);
+  tab('apps');
+  $('state').hidden = true;
+  $('foot').hidden = false;
+  addEventListener('hashchange', () => { if(inDetail === false && location.hash) history.replaceState('in', ''); route(); });
+  route();
+}
+start();
+</script>
+</body>
+</html>
