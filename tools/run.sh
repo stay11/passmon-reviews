@@ -1,7 +1,7 @@
 #!/bin/bash
 # 評価数・レビュー・検索順位を集めて、公開ページへ送る。全部で15分ほどかかる。
 # launchd（com.rsoejima.passmon-reviews）から毎日 7:00・12:30・21:00 とログイン時に動く。
-# その日に取れているものは集め直さない。12:30 と 21:00 は、朝に取れなかったもののやり直し。
+# 同じ日のうちは、その日の記録を新しい数字に置き換える。21:00 の数字がその日の確定になる。
 set -u
 export LC_ALL=en_US.UTF-8
 cd "$(dirname "$0")/.." || exit 1
@@ -20,7 +20,7 @@ log "$out"
 [ "$code" = "0" ] || fail "評価数を集められませんでした（次の回でやり直します）"
 
 git add data.json || fail "git add に失敗しました"
-git diff --cached --quiet || git commit -q -m "記録 $(date +%F)" || fail "コミットに失敗しました"
+git diff --cached --quiet || git commit -q -m "記録 $(date "+%F %H:%M")" || fail "コミットに失敗しました"
 [ "$(git rev-list --count origin/main..HEAD)" = "0" ] && exit 0
 
 for attempt in 1 2 3; do

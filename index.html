@@ -38,6 +38,8 @@ button{cursor:pointer}
 .hero{font-size:clamp(40px,12vw,48px);font-weight:800;line-height:1.1;letter-spacing:-.01em}
 .mid{font-size:26px;font-weight:800;line-height:1.25;display:flex;align-items:center;gap:4px}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.four .mid{font-size:clamp(19px,5.4vw,24px)}
 .note{font-size:12px;color:var(--sub);margin:8px 0 0}
 
 .chart-card{margin-top:10px}
@@ -152,7 +154,8 @@ footer p{margin:0 0 4px}
           <option value="rev">レビューが多い順</option>
         </select>
         <select id="period" aria-label="増えた数の期間">
-          <option value="1">前日からの増加</option>
+          <option value="1"></option>
+          <option value="y"></option>
           <option value="7">7日間の増加</option>
           <option value="30">30日間の増加</option>
         </select>
@@ -183,7 +186,7 @@ footer p{margin:0 0 4px}
   <div id="detail" hidden></div>
   <p class="empty" id="state">読み込んでいます</p>
   <footer id="foot" hidden>
-    <p>評価数と平均は日本の App Store の公開情報、レビューは App Store Connect から1日1回集めています。</p>
+    <p>評価数と平均は日本の App Store の公開情報、レビューは App Store Connect から、朝・昼・夜の1日3回集めています。</p>
     <p>「評価数」は星だけの評価も含みます。「レビュー」は本文のあるものだけです。</p>
     <p>検索順位は日本の iPhone アプリの検索から調べています。10位くらいまでは実際の表示とほぼ同じで、それより下は目安です。「圏外」は検索で出てくる範囲（多くて200本ほど）に入っていないという意味です。</p>
     <p>「返信する」は App Store Connect のアプリの画面を開きます。メニューの「評価とレビュー」から返信できます。</p>
@@ -235,24 +238,37 @@ function baseAt(k){
   for(let i = last - 1; i >= 0; i--) if(dayNo(D.days[i]) <= goal) return i;
   return -1;
 }
+// 増えた数を出す区間 [どこから, どこまで]。無ければ null
+// 1＝最後に集めた日（その日のうちは途中の数）、'y'＝その前の日、7・30＝その日数
+function range(k){
+  if(k !== 'y'){ const b = baseAt(+k); return b < 0 ? null : [b, last]; }
+  const d = i => dayNo(D.days[i]);
+  return last >= 2 && d(last - 1) === d(last) - 1 && d(last - 2) === d(last) - 2 ? [last - 2, last - 1] : null;
+}
 function gainOver(list, k){
-  const b = baseAt(k);
-  if(b < 0) return null;
+  const w = range(k);
+  if(!w) return null;
   let sum = 0, any = false;
-  for(const a of list){ const g = gain(a, b, last); if(g !== null){ sum += g; any = true; } }
+  for(const a of list){ const g = gain(a, w[0], w[1]); if(g !== null){ sum += g; any = true; } }
   return any ? sum : null;
+}
+// 最後に集めた日が今日なら「今日」「昨日」。朝の更新の前や、更新が止まっているときは日付で出す
+const todayNo = () => dayNo(new Date(Date.now() + 324e5).toISOString().slice(0, 10));
+function dayName(ago){
+  const n = dayNo(D.days[last]) - ago, back = todayNo() - n;
+  return back === 0 ? '今日' : back === 1 ? '昨日' : md(new Date(n * 864e5).toISOString().slice(0, 10));
 }
 
 function gainCard(list){
-  const prevDay = last > 0 ? D.days[last - 1] : null;
-  const gap = prevDay ? dayNo(D.days[last]) - dayNo(prevDay) : 1;
-  const items = [[gap > 1 ? '前回（' + md(prevDay) + '）から' : '前日から', 1], ['7日間', 7], ['30日間', 30]];
-  const box = el('div', {class: 'three'});
+  const prev = last > 0 ? D.days[last - 1] : null;
+  const gap = prev && dayNo(D.days[last]) - dayNo(prev) > 1;
+  const items = [[gap ? md(prev) + 'から' : dayName(0), 1], [dayName(1), 'y'], ['7日間', 7], ['30日間', 30]];
+  const box = el('div', {class: 'four'});
   for(const [label, k] of items)
     box.append(el('div', null, el('div', {class: 'label'}, label), el('div', {class: 'mid'}, sign(gainOver(list, k)))));
   const c = el('div', {class: 'card'}, el('h2', null, '増えた評価数'), box);
   if(baseAt(30) < 0)
-    c.append(el('p', {class: 'note'}, jd(D.days[0]) + 'から記録しています。' + (last === 0 ? '増えた数は次の記録から出ます。' : '記録が足りない期間は「—」です。')));
+    c.append(el('p', {class: 'note'}, jd(D.days[0]) + 'から記録しています。' + (last === 0 ? '増えた数は次の日の記録から出ます。' : '記録が足りない期間は「—」です。')));
   return c;
 }
 
@@ -442,11 +458,10 @@ function rankTable(a){
 
 const revOf = id => D.reviews.filter(r => r.a === id);
 function drawApps(){
-  const key = $('sort').value, k = +$('period').value;
+  const key = $('sort').value, w = range($('period').value);
   const q = $('q').value.normalize('NFKC').toLowerCase().trim();
-  const b = baseAt(k);
   const rows = apps.filter(a => !q || a.name.toLowerCase().includes(q))
-    .map(a => ({a, n: a.f[last], avg: a.avg, g: b < 0 ? null : gain(a, b, last), r: a.rev}));
+    .map(a => ({a, n: a.f[last], avg: a.avg, g: w ? gain(a, w[0], w[1]) : null, r: a.rev}));
   const cmp = {
     count: (x, y) => y.n - x.n,
     gain: (x, y) => (y.g ?? -1e9) - (x.g ?? -1e9) || y.n - x.n,
@@ -514,6 +529,7 @@ function route(){
 }
 
 let raw = '', checked = 0;
+const openedOn = todayNo();
 async function load(){
   const r = await fetch('data.json?t=' + Math.floor(Date.now() / 6e4), {cache: 'no-store'});
   if(!r.ok) throw new Error(r.status);
@@ -526,7 +542,9 @@ function showStale(){
 }
 // ホーム画面から開いた画面は裏に残るので、戻ってきたときに新しい記録があれば読み直す
 async function recheck(){
-  if(document.visibilityState !== 'visible' || !D || Date.now() - checked < 6e4) return;
+  if(document.visibilityState !== 'visible' || !D) return;
+  if(todayNo() !== openedOn){ location.reload(); return; }   // 日付が変わると「今日」「昨日」がずれる
+  if(Date.now() - checked < 6e4) return;
   checked = Date.now();
   try{
     const t = await load();
@@ -582,6 +600,9 @@ function home(){
   const avg = total ? apps.reduce((s, a) => s + a.f[last] * a.avg, 0) / total : 0;
   $('lead').textContent = new Date(D.updated).toLocaleString('ja-JP', {timeZone: 'Asia/Tokyo', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit'}) + ' 更新・' + apps.length + '本';
   $('summary').replaceChildren(el('div', {class: 'kpis'}, headCard(total, avg, reviews.length), gainCard(apps)), chartCard(apps));
+  const opt = $('period').options;
+  opt[0].textContent = dayName(0) + 'の増加';
+  opt[1].textContent = dayName(1) + 'の増加';
   drawApps();
   reviewList($('all-reviews'), reviews, true);
   drawRanks();

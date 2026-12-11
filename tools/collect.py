@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """自分の全アプリの評価数・レビュー・検索順位を集めて data.json に1日1件ずつ記録する。
 
-    python3 tools/collect.py           # 今日まだ取れていないものだけ集める
-    python3 tools/collect.py --force   # 今日の記録を取り直す
+1日に何度動かしてもよい。同じ日のうちは、その日の記録を新しい数字に置き換える（最後に集めた数字がその日の確定）。
+
+    python3 tools/collect.py           # 集める。2時間以内に集めていれば、取れなかったものだけ
+    python3 tools/collect.py --force   # 2時間以内でも全部取り直す
 
 - 評価数と平均：App Store の公開情報（iTunes Lookup API・日本）
 - レビューの本文と返信：App Store Connect API（~/scripts/asc_api.py の認証を借りる。鍵はこのフォルダに置かない）
@@ -26,6 +28,7 @@ DEVELOPER_ID = 1584980968
 JST = timezone(timedelta(hours=9))
 OUT = Path(__file__).resolve().parent.parent / "data.json"
 WORDS = Path(__file__).resolve().parent / "keywords.tsv"
+FRESH = timedelta(hours=2)   # ログイン時の実行が、決まった時刻の直後に重なったときは集め直さない
 SEARCH_GAP = 3.3   # App Store の検索は1分に20回ほどまで
 WAIT = int(os.environ.get("RETRY_WAIT", "60"))
 
@@ -198,7 +201,7 @@ def sync_words(data):
 
 
 def step_ranks(data, at, force):
-    """順位：1〜200、200本の中に無ければ 0、調べられなかったら None"""
+    """順位：1〜200、200本の中に無ければ 0、調べられなかったら None（その日にもう取れていれば前の数字のまま）"""
     todo = {}
     for k in data["ranks"]:
         if k["on"] and (force or k["r"][at] is None):
@@ -227,7 +230,7 @@ def main():
     data = {"updated": "", "reviewsFailed": 0, "days": [], "apps": [], "reviews": [], "ranks": []}
     if OUT.exists():
         data.update(json.loads(OUT.read_text(encoding="utf-8")))
-    new = force or today not in data["days"]
+    new = force or today not in data["days"] or now - datetime.fromisoformat(data["updated"]) >= FRESH
     if new:
         step_store(data, now)
     at = data["days"].index(today)
@@ -235,7 +238,7 @@ def main():
         step_reviews(data)
     sync_words(data)
     save(data)   # 順位は数分かかるので、ここまでを先に残す
-    step_ranks(data, at, force)
+    step_ranks(data, at, new)
     save(data)
     live = [a for a in data["apps"] if a["live"]]
     on = [k for k in data["ranks"] if k["on"]]
