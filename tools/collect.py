@@ -6,7 +6,9 @@
     python3 tools/collect.py           # 集める。2時間以内に集めていれば、取れなかったものだけ
     python3 tools/collect.py --force   # 2時間以内でも全部取り直す
 
-- 評価数と平均：App Store の公開情報（iTunes Lookup API・日本）
+- 評価数と平均：App Store の公開情報（iTunes Lookup API・日本）。必ずアプリの ID を並べて問い合わせる
+  - 開発者の ID でまとめて取ると、評価数が古いまま返る（2026-12-12 に3本が1件ずつ古かった。ID で取ると Web 版 App Store と一致）
+  - 開発者の ID での問い合わせは、アプリの一覧を知るためだけに使う
 - レビューの本文と返信：App Store Connect API（~/scripts/asc_api.py の認証を借りる。鍵はこのフォルダに置かない）
 - 検索順位：iTunes Search API（日本・iPhone アプリ・上から200本）。調べる言葉は tools/keywords.tsv
   - lang=ja_jp を必ず付ける。付けないと同じ言葉でも順位が毎回変わる（2026-12-11 に4回ずつ試して確認）
@@ -63,14 +65,17 @@ def lookup(query):
 
 
 def fetch_store(known):
-    """今 App Store にある自分のアプリを全部"""
-    apps = {a["trackId"]: a for a in retry(lambda: lookup("id=%d&entity=software" % DEVELOPER_ID), "評価数の取得")}
-    # 一覧からは時々もれるので、前回あって今回無いものは id で直接確かめる
-    missing = [i for i in known if i not in apps]
-    for n in range(0, len(missing), 50):
-        ids = ",".join(map(str, missing[n:n + 50]))
-        for a in retry(lambda: lookup("id=" + ids), "評価数の確認"):
+    """今 App Store にある自分のアプリを全部。数字は ID を並べた問い合わせのものを使う"""
+    listed = {a["trackId"]: a for a in retry(lambda: lookup("id=%d&entity=software" % DEVELOPER_ID), "アプリの一覧の取得")}
+    ids = sorted(set(listed) | set(known))
+    apps = {}
+    for n in range(0, len(ids), 50):
+        part = ",".join(map(str, ids[n:n + 50]))
+        for a in retry(lambda: lookup("id=" + part), "評価数の取得"):
             apps[a["trackId"]] = a
+    # ID で返らなかったものだけ、一覧の数字で補う
+    for i, a in listed.items():
+        apps.setdefault(i, a)
     return apps
 
 
